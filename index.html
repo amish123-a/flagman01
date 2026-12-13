@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ФЛАГМАН | Управление складом</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-base: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-elem: #f1f5f9;
+    --bg-elem-hover: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius-lg: 20px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --transition: all 0.2s ease;
+}
+
+[data-theme="dark"] {
+    --bg-base: #0b1120;
+    --bg-panel: #111827;
+    --bg-elem: #1f2937;
+    --bg-elem-hover: #374151;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #374151;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Manrope', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    transition: background-color 0.3s, color 0.3s;
+    overflow-x: hidden;
+}
+
+/* ---------- Шапка ---------- */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; }
+.logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+}
+.topbar-controls { display: flex; gap: 12px; align-items: center; }
+
+/* ---------- Кнопки ---------- */
+.btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    border: none; font-family: inherit; font-weight: 600;
+    font-size: 0.9rem; cursor: pointer; transition: var(--transition);
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+.btn-outline:hover { background: var(--bg-elem); }
+.btn-icon { padding: 10px; border-radius: var(--radius-md); background: var(--bg-elem); color: var(--text-main); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+.btn-icon:hover { background: var(--bg-elem-hover); }
+.btn-icon svg { width: 20px; height: 20px; }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: var(--radius-sm); }
+
+/* ---------- Сетка ---------- */
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    padding: 24px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+@media (max-width: 1200px) { .dashboard { grid-template-columns: 1fr; } }
+
+.col-main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.col-side { display: flex; flex-direction: column; gap: 24px; }
+
+/* ---------- Панели ---------- */
+.panel {
+    background: var(--bg-panel);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeUp 0.4s ease-out;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+}
+.panel-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.panel-title svg { width: 20px; height: 20px; color: var(--accent); }
+.panel-body { padding: 20px 24px; }
+
+/* ---------- Умные рекомендации (Bento) ---------- */
+.bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.bento-card {
+    background: var(--bg-elem);
+    padding: 20px; border-radius: var(--radius-md);
+    position: relative; overflow: hidden;
+    border: 1px solid transparent;
+    transition: var(--transition);
+}
+.bento-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.bento-badge {
+    position: absolute; top: 12px; right: 12px;
+    padding: 4px 10px; border-radius: 20px;
+    background: var(--danger); color: white;
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.5px;
+}
+.bento-badge.warn { background: var(--warning); }
+.bento-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; padding-right: 60px; }
+.bento-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 12px; }
+.bento-reason { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; background: var(--bg-panel); padding: 8px; border-radius: 8px; }
+
+/* ---------- Табы ---------- */
+.tabs { display: flex; background: var(--bg-elem); padding: 4px; border-radius: var(--radius-md); gap: 4px; }
+.tab {
+    padding: 8px 16px; border: none; background: transparent;
+    color: var(--text-muted); font-family: inherit; font-weight: 600; font-size: 0.85rem;
+    border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
+    display: flex; align-items: center; gap: 6px;
+}
+.tab.active { background: var(--bg-panel); color: var(--accent); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.tab-badge { background: var(--accent); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; }
+
+/* ---------- Поиск ---------- */
+.search-bar { position: relative; flex: 1; max-width: 300px; }
+.search-bar input {
+    width: 100%; padding: 10px 12px 10px 36px;
+    background: var(--bg-elem); border: 1px solid var(--border);
+    border-radius: var(--radius-md); color: var(--text-main);
+    font-family: inherit; font-size: 0.9rem; outline: none; transition: var(--transition);
+}
+.search-bar input:focus { border-color: var(--accent); background: var(--bg-panel); }
+.search-bar svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); }
+
+/* ---------- Список партий ---------- */
+.stock-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+.stock-item {
+    display: grid; grid-template-columns: 1fr auto auto;
+    align-items: center; gap: 16px;
+    padding: 14px 16px; background: var(--bg-elem);
+    border-radius: var(--radius-md); border-left: 4px solid var(--success);
+    transition: var(--transition);
+}
+.stock-item:hover { background: var(--bg-elem-hover); }
+.stock-item.is-warn { border-left-color: var(--warning); }
+.stock-item.is-expired { border-left-color: var(--danger); opacity: 0.7; }
+.stock-name { font-weight: 700; font-size: 0.95rem; }
+.stock-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; display: flex; gap: 12px; }
+.stock-qty { font-size: 1.1rem; font-weight: 800; color: var(--text-main); }
+.stock-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+.stock-badge.ok { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.stock-badge.warn { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.stock-badge.danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+/* ---------- Меню (Карточки) ---------- */
+.dish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.dish-card {
+    background: var(--bg-elem); border-radius: var(--radius-md);
+    padding: 16px; cursor: pointer; transition: var(--transition);
+    border: 1px solid transparent; position: relative;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.dish-card:hover:not(.unavailable) { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
+.dish-card.unavailable { opacity: 0.5; cursor: not-allowed; }
+.dish-title { font-weight: 700; font-size: 1rem; }
+.dish-price { font-weight: 800; color: var(--accent); }
+.dish-ingredients { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; }
+.dish-action-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.dish-hot-tag { background: #f43f5e; color: white; font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
+.dish-manage-actions { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; opacity: 0; transition: var(--transition); }
+.dish-card:hover .dish-manage-actions { opacity: 1; }
+
+/* ---------- Корзина и Стоп-лист ---------- */
+.cart-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; max-height: 200px; overflow-y: auto; }
+.cart-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-elem); padding: 10px 14px; border-radius: var(--radius-sm); }
+.cart-qty { display: flex; align-items: center; gap: 10px; background: var(--bg-panel); padding: 2px; border-radius: 6px; border: 1px solid var(--border); }
+.cart-qty button { border: none; background: none; color: var(--text-main); width: 24px; height: 24px; cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+.cart-qty span { font-weight: 700; font-size: 0.9rem; min-width: 20px; text-align: center; }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; padding-top: 12px; border-top: 1px solid var(--border); margin-bottom: 16px; }
+
+.stop-list-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.stop-list-item:last-child { border-bottom: none; }
+.stop-name { font-weight: 700; font-size: 0.9rem; }
+.stop-missing { font-size: 0.75rem; color: var(--danger); margin-top: 2px; }
+
+/* ---------- Аналитика ---------- */
+.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.metric {
+    background: var(--bg-elem); padding: 16px; border-radius: var(--radius-md);
+    border-bottom: 3px solid var(--border);
+}
+.metric.m-primary { border-color: var(--accent); }
+.metric.m-success { border-color: var(--success); }
+.metric.m-danger { border-color: var(--danger); }
+.metric.m-warn { border-color: var(--warning); }
+.metric-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+.metric-value { font-size: 1.6rem; font-weight: 800; margin-top: 4px; }
+.chart-box { background: var(--bg-elem); border-radius: var(--radius-md); padding: 12px; height: 100px; position: relative; }
+.chart-box canvas { width: 100%; height: 100%; display: block; }
+
+/* ---------- Журнал ---------- */
+.log-list { display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; padding-right: 4px; }
+.log-entry {
+    display: flex; gap: 12px; padding: 10px 14px;
+    background: var(--bg-elem); border-radius: var(--radius-sm);
+    font-size: 0.82rem; border-left: 3px solid var(--border);
+}
+.log-entry.info { border-color: var(--accent); }
+.log-entry.success { border-color: var(--success); }
+.log-entry.warn { border-color: var(--warning); }
+.log-entry.error { border-color: var(--danger); }
+.log-time { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; padding-top: 2px; }
+.log-text { font-weight: 500; line-height: 1.4; }
+.log-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ---------- Модалки и тосты ---------- */
+.modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: var(--transition);
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+.modal-window {
+    background: var(--bg-panel); border-radius: var(--radius-lg);
+    width: 100%; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    transform: scale(0.95); transition: var(--transition);
+    max-height: 90vh; display: flex; flex-direction: column;
+}
+.modal-backdrop.open .modal-window { transform: scale(1); }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-body { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.modal-footer { padding: 20px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-input {
+    padding: 10px 14px; background: var(--bg-elem); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-main); font-family: inherit; font-size: 0.95rem; outline: none; width: 100%; transition: var(--transition);
+}
+.form-input:focus { border-color: var(--accent); background: var(--bg-panel); }
+.ing-row { display: grid; grid-template-columns: 1fr 80px 32px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.ing-row .form-input { padding: 8px 10px; font-size: 0.85rem; }
+
+.toasts-holder { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 2000; }
+.toast-msg {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 14px 18px; border-radius: var(--radius-md);
+    box-shadow: var(--shadow); display: flex; align-items: flex-start; gap: 12px;
+    font-size: 0.9rem; font-weight: 600; animation: slideIn 0.3s ease;
+    border-left: 4px solid var(--accent); max-width: 350px;
+}
+.toast-msg.success { border-color: var(--success); }
+.toast-msg.error { border-color: var(--danger); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.empty-state { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="logo">
+        <div class="logo-icon">Φ</div>
+        <span>ФЛАГМАН</span>
+    </div>
+    <div class="topbar-controls">
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:var(--success);background:rgba(16,185,129,0.1);padding:6px 12px;border-radius:20px;">
+            <span style="width:6px;height:6px;background:var(--success);border-radius:50%;"></span> В сети
+        </div>
+        <button class="btn-icon" id="btn-theme" title="Сменить тему">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn-icon" id="btn-settings" title="Настройки">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+    </div>
+</header>
+
+<div class="dashboard">
+    <div class="col-main">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    Умные рекомендации
+                </div>
+                <span style="font-size:0.8rem;color:var(--text-muted);">На основе сроков годности</span>
+            </div>
+            <div class="panel-body">
+                <div class="bento-grid" id="smart-recs-grid"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    Партии на складе
+                </div>
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="search-stock" placeholder="Поиск по названию или партии...">
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="tabs" style="margin-bottom:16px;" id="stock-tabs">
+                    <button class="tab active" data-filter="all">Все <span class="tab-badge" id="badge-all">0</span></button>
+                    <button class="tab" data-filter="warn">Истекают <span class="tab-badge" id="badge-warn" style="background:var(--warning);">0</span></button>
+                    <button class="tab" data-filter="exp">Просрочены <span class="tab-badge" id="badge-exp" style="background:var(--danger);">0</span></button>
+                </div>
+                <div class="stock-list" id="stock-container"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
+                    Меню
+                </div>
+                <div class="tabs" id="menu-tabs">
+                    <button class="tab active" data-mode="orders">Заказ</button>
+                    <button class="tab" data-mode="manage">Управление</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div style="margin-bottom:16px; display:none;" id="manage-controls">
+                    <button class="btn btn-primary" onclick="app.showDishForm()">+ Добавить блюдо</button>
+                </div>
+                <div class="dish-grid" id="dishes-container"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9M14 17H5M17 3v18M7 3v18"/></svg>
+                    Справочник ингредиентов
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="app.showProductForm()">+ Добавить</button>
+            </div>
+            <div class="panel-body">
+                <div id="products-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-side">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Корзина
+                </div>
+                <button class="btn-icon btn-sm" onclick="app.clearCart()" title="Очистить">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                </button>
+            </div>
+            <div class="panel-body" id="cart-container"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                    Стоп-лист
+                </div>
+            </div>
+            <div class="panel-body" id="stoplist-container"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Аналитика
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="metrics-grid">
+                    <div class="metric m-success">
+                        <div class="metric-label">Заказов</div>
+                        <div class="metric-value" id="stat-orders">0</div>
+                    </div>
+                    <div class="metric m-danger">
+                        <div class="metric-label">Списаний</div>
+                        <div class="metric-value" id="stat-written">0</div>
+                    </div>
+                    <div class="metric m-primary">
+                        <div class="metric-label">Всего ед.</div>
+                        <div class="metric-value" id="stat-qty">0</div>
+                    </div>
+                    <div class="metric m-warn">
+                        <div class="metric-label">Партий</div>
+                        <div class="metric-value" id="stat-batches">0</div>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="chart-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Журнал событий
+                </div>
+                <button class="btn-icon btn-sm" onclick="app.clearLog()" title="Очистить">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                </button>
+            </div>
+            <div class="panel-body">
+                <div class="log-list" id="log-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3 id="modal-title" style="font-size:1.2rem;font-weight:700;">Заголовок</h3>
+            <button class="btn-icon" onclick="app.closeModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer" id="modal-footer"></div>
+    </div>
+</div>
+
+<div class="toasts-holder" id="toasts-holder"></div>
+
+<script>
+class WarehouseSystem {
+    constructor() {
+        this.storageKey = 'flagman_warehouse_v4';
+        this.state = this.loadState();
+        this.channel = new BroadcastChannel('flagman_sync');
+        this.uiState = { stockFilter: 'all', stockSearch: '', menuMode: 'orders' };
+        this.logs = [];
+        this.init();
+    }
+    
+    getDefaultState() {
+        const now = Date.now();
+        const day = 86400000;
+        const products = {
+            1: 'Булочка бриошь', 2: 'Котлета из мраморной говядины', 3: 'Сыр Чеддер',
+            4: 'Соус Барбекю', 5: 'Салат Айсберг', 6: 'Бекон', 7: 'Лук красный', 8: 'Огурцы маринованные'
+        };
+        const menu = [
+            { id: 101, name: 'Классический бургер', price: 450, ingredients: [{id:1,qty:1},{id:2,qty:1},{id:3,qty:1},{id:4,qty:1}] },
+            { id: 102, name: 'Чизбургер', price: 380, ingredients: [{id:1,qty:1},{id:2,qty:1},{id:3,qty:2}] },
+            { id: 103, name: 'Бекон-бургер', price: 520, ingredients: [{id:1,qty:1},{id:2,qty:1},{id:6,qty:2}] },
+            { id: 104, name: 'Фреш-бургер', price: 390, ingredients: [{id:1,qty:1},{id:5,qty:2},{id:7,qty:1}] },
+            { id: 105, name: 'Двойной чизбургер', price: 590, ingredients: [{id:1,qty:1},{id:2,qty:2},{id:3,qty:2}] }
+        ];
+        const inventory = [
+            { id: 1, name: products[1], batch: 'BR-001', qty: 40, expiry: new Date(now + 2 * day).toISOString() },
+            { id: 1, name: products[1], batch: 'BR-002', qty: 20, expiry: new Date(now + 5 * day).toISOString() },
+            { id: 2, name: products[2], batch: 'MT-010', qty: 25, expiry: new Date(now + 1 * day).toISOString() },
+            { id: 3, name: products[3], batch: 'CH-055', qty: 50, expiry: new Date(now + 12 * day).toISOString() },
+            { id: 4, name: products[4], batch: 'SC-002', qty: 100, expiry: new Date(now + 30 * day).toISOString() },
+            { id: 5, name: products[5], batch: 'SL-003', qty: 5, expiry: new Date(now + 1 * day).toISOString() },
+            { id: 6, name: products[6], batch: 'BC-088', qty: 15, expiry: new Date(now + 4 * day).toISOString() },
+            { id: 7, name: products[7], batch: 'ON-012', qty: 30, expiry: new Date(now + 7 * day).toISOString() },
+            { id: 8, name: products[8], batch: 'PK-021', qty: 60, expiry: new Date(now + 20 * day).toISOString() }
+        ];
+        return {
+            products, menu, inventory, nextProductId: 100, nextMenuId: 200,
+            stats: { orders: 0, writtenOff: 0, history: [100, 95, 90, 85, 80, 75, 70] },
+            settings: { autoEvents: true, expiryCheck: true, warnDays: 2 },
+            cart: [], usage: {}, deficitHistory: {}
+        };
+    }
+
+    loadState() {
+        const raw = localStorage.getItem(this.storageKey);
+        if (raw) { try { return JSON.parse(raw); } catch (e) { return this.getDefaultState(); } }
+        return this.getDefaultState();
+    }
+
+    saveState() {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        this.channel.postMessage('sync');
+    }
+
+    init() {
+        this.applyTheme();
+        this.bindEvents();
+        this.renderAll();
+        this.channel.onmessage = () => { this.state = this.loadState(); this.renderAll(); };
+        this.startSimulation();
+        this.addLog('Система', 'Приложение запущено', 'success');
+    }
+
+    bindEvents() {
+        document.getElementById('btn-theme').onclick = () => this.toggleTheme();
+        document.getElementById('btn-settings').onclick = () => this.showSettings();
+        document.getElementById('search-stock').oninput = (e) => { this.uiState.stockSearch = e.target.value.toLowerCase(); this.renderStock(); };
+        
+        document.querySelectorAll('#stock-tabs .tab').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('#stock-tabs .tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.uiState.stockFilter = btn.dataset.filter;
+                this.renderStock();
+            };
+        });
+
+        document.querySelectorAll('#menu-tabs .tab').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('#menu-tabs .tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.uiState.menuMode = btn.dataset.mode;
+                this.renderMenu();
+                document.getElementById('manage-controls').style.display = this.uiState.menuMode === 'manage' ? 'block' : 'none';
+            };
+        });
+    }
+
+    availableQty(productId) {
+        return this.state.inventory
+            .filter(i => i.id === productId && this.daysLeft(i.expiry) >= 0)
+            .reduce((sum, i) => sum + i.qty, 0);
+    }
+
+    deductFIFO(productId, amount) {
+        const batches = this.state.inventory
+            .filter(i => i.id === productId && i.qty > 0 && this.daysLeft(i.expiry) >= 0)
+            .sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+        let remaining = amount;
+        for (const batch of batches) {
+            if (remaining <= 0) break;
+            const take = Math.min(batch.qty, remaining);
+            batch.qty -= take;
+            remaining -= take;
+        }
+        this.state.inventory = this.state.inventory.filter(i => i.qty > 0);
+    }
+
+    recordUsage(productId, qty) {
+        if (!this.state.usage[productId]) this.state.usage[productId] = [];
+        this.state.usage[productId].push({ date: Date.now(), qty });
+        this.state.usage[productId] = this.state.usage[productId].filter(u => Date.now() - u.date < 7 * 86400000);
+    }
+
+    checkDishAvailability(ingredients) {
+        const missing = [];
+        for (const ing of ingredients) {
+            const available = this.availableQty(ing.id);
+            if (available < ing.qty) {
+                missing.push({ name: this.state.products[ing.id] || 'Неизвестный', need: ing.qty, have: available });
+            }
+        }
+        return missing;
+    }
+
+    placeOrder(cartItems) {
+        for (const item of cartItems) {
+            for (const ing of item.dish.ingredients) {
+                if (this.availableQty(ing.id) < ing.qty * item.qty) {
+                    this.state.deficitHistory[ing.id] = (this.state.deficitHistory[ing.id] || 0) + 1;
+                    this.saveState();
+                    throw new Error(`Недостаточно ингредиента: ${this.state.products[ing.id]}`);
+                }
+            }
+        }
+        for (const item of cartItems) {
+            for (const ing of item.dish.ingredients) {
+                this.deductFIFO(ing.id, ing.qty * item.qty);
+                this.recordUsage(ing.id, ing.qty * item.qty);
+            }
+        }
+        this.state.stats.orders += cartItems.reduce((s, i) => s + i.qty, 0);
+        this.recordHistorySnapshot();
+        this.state.cart = [];
+        this.saveState();
+        this.addLog('Заказ', `Оформлен: ${cartItems.map(i => i.dish.name).join(', ')}`, 'success');
+        this.renderAll();
+    }
+
+    acceptDelivery(productId, qty, days) {
+        const batch = 'B-' + Math.floor(Math.random() * 9000 + 1000);
+        const expiry = new Date(Date.now() + days * 86400000).toISOString();
+        this.state.inventory.push({ id: productId, name: this.state.products[productId], batch, qty, expiry });
+        this.recordHistorySnapshot();
+        this.saveState();
+        this.addLog('Поставка', `${this.state.products[productId]} (${qty} шт, партия ${batch})`, 'success');
+        this.renderAll();
+    }
+
+    recordHistorySnapshot() {
+        const total = this.state.inventory.reduce((s, i) => s + i.qty, 0);
+        this.state.stats.history.push(total);
+        if (this.state.stats.history.length > 15) this.state.stats.history.shift();
+    }
+
+    renderAll() {
+        this.renderSmartRecommendations();
+        this.renderStock();
+        this.renderMenu();
+        this.renderProducts();
+        this.renderCart();
+        this.renderStopList();
+        this.renderStats();
+        this.renderChart();
+        this.renderLog();
+    }
+
+    renderSmartRecommendations() {
+        const container = document.getElementById('smart-recs-grid');
+        const recommendations = [];
+        for (const dish of this.state.menu) {
+            if (!dish.ingredients.every(ing => this.availableQty(ing.id) >= ing.qty)) continue;
+            let score = 0;
+            let topReason = null;
+            for (const ing of dish.ingredients) {
+                const batches = this.state.inventory.filter(i => i.id === ing.id && i.qty > 0);
+                if (!batches.length) continue;
+                const minDays = Math.min(...batches.map(b => this.daysLeft(b.expiry)));
+                if (minDays <= this.state.settings.warnDays) {
+                    const urgency = Math.max(0, 10 - minDays);
+                    const weight = urgency * ing.qty;
+                    score += weight;
+                    if (!topReason || weight > topReason.weight) {
+                        topReason = { name: this.state.products[ing.id], days: minDays, qty: ing.qty, weight };
+                    }
+                }
+            }
+            if (score > 0 && topReason) recommendations.push({ dish, score, reason: topReason });
+        }
+        recommendations.sort((a, b) => b.score - a.score);
+        if (!recommendations.length) {
+            container.innerHTML = '<div class="empty-state">Все ингредиенты свежие. Рекомендаций нет.</div>';
+            return;
+        }
+        container.innerHTML = recommendations.slice(0, 3).map(rec => `
+            <div class="bento-card">
+                <div class="bento-badge ${rec.reason.days <= 0 ? '' : 'warn'}">
+                    ${rec.reason.days <= 0 ? 'СГОРАЕТ' : rec.reason.days + ' дн.'}
+                </div>
+                <div class="bento-title">${this.esc(rec.dish.name)}</div>
+                <div class="bento-price">${rec.dish.price} ₽</div>
+                <div class="bento-reason">
+                    <b>Почему:</b> ${this.esc(rec.reason.name)}<br>
+                    Осталось ${rec.reason.days} дн. (в блюде x${rec.reason.qty})
+                </div>
+            </div>
+        `).join('');
+    }
+
+    renderStock() {
+        const container = document.getElementById('stock-container');
+        const all = this.state.inventory.length;
+        const warn = this.state.inventory.filter(i => { const d = this.daysLeft(i.expiry); return d >= 0 && d <= this.state.settings.warnDays; }).length;
+        const exp = this.state.inventory.filter(i => this.daysLeft(i.expiry) < 0).length;
+        document.getElementById('badge-all').textContent = all;
+        document.getElementById('badge-warn').textContent = warn;
+        document.getElementById('badge-exp').textContent = exp;
+
+        let items = this.state.inventory;
+        if (this.uiState.stockFilter === 'warn') items = items.filter(i => { const d = this.daysLeft(i.expiry); return d >= 0 && d <= this.state.settings.warnDays; });
+        else if (this.uiState.stockFilter === 'exp') items = items.filter(i => this.daysLeft(i.expiry) < 0);
+        if (this.uiState.stockSearch) items = items.filter(i => i.name.toLowerCase().includes(this.uiState.stockSearch) || i.batch.toLowerCase().includes(this.uiState.stockSearch));
+        items.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+
+        if (!items.length) { container.innerHTML = '<div class="empty-state">Партий не найдено</div>'; return; }
+
+        container.innerHTML = items.map(item => {
+            const days = this.daysLeft(item.expiry);
+            let itemClass = '', badgeClass = '', badgeText = '';
+            if (days < 0) { itemClass = 'is-expired'; badgeClass = 'danger'; badgeText = 'Просрочен'; }
+            else if (days === 0) { itemClass = 'is-warn'; badgeClass = 'danger'; badgeText = 'Сегодня'; }
+            else if (days <= this.state.settings.warnDays) { itemClass = 'is-warn'; badgeClass = 'warn'; badgeText = `${days} дн.`; }
+            else { badgeClass = 'ok'; badgeText = `${days} дн.`; }
+            return `
+                <div class="stock-item ${itemClass}">
+                    <div>
+                        <div class="stock-name">${this.esc(item.name)}</div>
+                        <div class="stock-meta"><span>Партия: ${item.batch}</span><span>До: ${this.formatDate(item.expiry)}</span></div>
+                    </div>
+                    <div class="stock-qty">${item.qty}</div>
+                    <div class="stock-badge ${badgeClass}">${badgeText}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderMenu() {
+        const container = document.getElementById('dishes-container');
+        const isManage = this.uiState.menuMode === 'manage';
+        const hotDishes = !isManage ? this.getHotDishes() : [];
+        document.getElementById('manage-controls').style.display = isManage ? 'block' : 'none';
+
+        if (!this.state.menu.length) {
+            container.innerHTML = '<div class="empty-state">В меню пока нет блюд. Перейдите во вкладку "Управление", чтобы добавить.</div>';
+            return;
+        }
+        container.innerHTML = this.state.menu.map(dish => {
+            const available = dish.ingredients.every(ing => this.availableQty(ing.id) >= ing.qty);
+            const isHot = hotDishes.includes(dish.id);
+            const ingNames = dish.ingredients.map(i => this.state.products[i.id]).join(', ');
+            return `
+                <div class="dish-card ${available ? '' : 'unavailable'}" onclick="${available && !isManage ? `app.addToCart(${dish.id})` : ''}">
+                    ${isManage ? `
+                        <div class="dish-manage-actions">
+                            <button class="btn-icon btn-sm" onclick="event.stopPropagation(); app.showDishForm(${dish.id})">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </button>
+                            <button class="btn-icon btn-sm" onclick="event.stopPropagation(); app.deleteDish(${dish.id})">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                            </button>
+                        </div>
+                    ` : ''}
+                    <div class="dish-title">${this.esc(dish.name)}</div>
+                    <div class="dish-price">${dish.price} ₽</div>
+                    <div class="dish-ingredients">${ingNames}</div>
+                    ${isHot && !isManage ? `<div class="dish-action-row"><span class="dish-hot-tag">HOT</span></div>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    getHotDishes() {
+        const hotIds = [];
+        for (const dish of this.state.menu) {
+            let score = 0;
+            for (const ing of dish.ingredients) {
+                const batches = this.state.inventory.filter(i => i.id === ing.id && i.qty > 0);
+                if (batches.length) {
+                    const minDays = Math.min(...batches.map(b => this.daysLeft(b.expiry)));
+                    if (minDays <= this.state.settings.warnDays) score += (10 - minDays) * ing.qty;
+                }
+            }
+            if (score > 0) hotIds.push(dish.id);
+        }
+        return hotIds;
+    }
+
+    renderProducts() {
+        const container = document.getElementById('products-container');
+        const entries = Object.entries(this.state.products);
+        if (!entries.length) { container.innerHTML = '<div class="empty-state">Справочник пуст</div>'; return; }
+        container.innerHTML = entries.map(([id, name]) => {
+            const inMenuCount = this.state.menu.filter(d => d.ingredients.some(i => i.id === +id)).length;
+            const batchesCount = this.state.inventory.filter(i => i.id === +id).length;
+            return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-elem);border-radius:var(--radius-sm);">
+                    <div>
+                        <div style="font-weight:600;font-size:0.9rem;">${this.esc(name)}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">В ${inMenuCount} блюдах · ${batchesCount} партий</div>
+                    </div>
+                    <div style="display:flex;gap:4px;">
+                        <button class="btn-icon btn-sm" onclick="app.showProductForm(${id})">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                        <button class="btn-icon btn-sm" onclick="app.deleteProduct(${id})">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderCart() {
+        const container = document.getElementById('cart-container');
+        const cart = this.state.cart;
+        if (!cart.length) { container.innerHTML = '<div class="empty-state">Корзина пуста<br><small>Выберите блюдо из меню</small></div>'; return; }
+        const total = cart.reduce((sum, item) => sum + item.dish.price * item.qty, 0);
+        container.innerHTML = `
+            <div class="cart-items">
+                ${cart.map((item, idx) => `
+                    <div class="cart-row">
+                        <div style="font-size:0.9rem;font-weight:600;">${this.esc(item.dish.name)}</div>
+                        <div class="cart-qty">
+                            <button onclick="app.changeCartQty(${idx}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button onclick="app.changeCartQty(${idx}, 1)">+</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="cart-total"><span>Итого:</span><span>${total} ₽</span></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="app.checkout()">Оформить заказ</button>
+        `;
+    }
+
+    renderStopList() {
+        const container = document.getElementById('stoplist-container');
+        const stopped = this.state.menu.filter(dish => !dish.ingredients.every(ing => this.availableQty(ing.id) >= ing.qty));
+        if (!stopped.length) {
+            container.innerHTML = `<div class="empty-state" style="color:var(--success);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32" style="margin-bottom:8px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><br>Все блюда доступны</div>`;
+            return;
+        }
+        container.innerHTML = stopped.map(dish => {
+            const missing = dish.ingredients.filter(ing => this.availableQty(ing.id) < ing.qty).map(ing => this.state.products[ing.id]);
+            return `<div class="stop-list-item"><div class="stop-name">${this.esc(dish.name)}</div><div class="stop-missing">Нет: ${missing.join(', ')}</div></div>`;
+        }).join('');
+    }
+
+    renderStats() {
+        document.getElementById('stat-orders').textContent = this.state.stats.orders;
+        document.getElementById('stat-written').textContent = this.state.stats.writtenOff;
+        document.getElementById('stat-qty').textContent = this.state.inventory.reduce((sum, i) => sum + i.qty, 0);
+        document.getElementById('stat-batches').textContent = this.state.inventory.length;
+    }
+
+    renderChart() {
+        const canvas = document.getElementById('chart-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        const data = this.state.stats.history;
+        ctx.clearRect(0, 0, w, h);
+        if (data.length < 2) {
+            ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Недостаточно данных', w/2, h/2); return;
+        }
+        const max = Math.max(...data) || 1;
+        const min = Math.min(...data) || 0;
+        const range = (max - min) || 1;
+        const stepX = w / (data.length - 1);
+        const points = data.map((val, i) => ({ x: i * stepX, y: h - ((val - min) / range) * (h - 20) - 10 }));
+        const gradient = ctx.createLinearGradient(0, 0, 0, h);
+        gradient.addColorStop(0, 'rgba(37, 99, 235, 0.2)');
+        gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+        ctx.beginPath(); ctx.moveTo(0, h); points.forEach(p => ctx.lineTo(p.x, p.y)); ctx.lineTo(w, h); ctx.closePath();
+        ctx.fillStyle = gradient; ctx.fill();
+        ctx.beginPath(); points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+        points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fillStyle = '#2563eb'; ctx.fill(); });
+    }
+
+    renderLog() {
+        const container = document.getElementById('log-container');
+        if (!this.logs.length) { container.innerHTML = '<div class="empty-state">Журнал пуст</div>'; return; }
+        container.innerHTML = this.logs.slice(0, 20).map(log => `
+            <div class="log-entry ${log.type}">
+                <div class="log-time">${log.time}</div>
+                <div><div class="log-text">${this.esc(log.msg)}</div>${log.sub ? `<div class="log-sub">${this.esc(log.sub)}</div>` : ''}</div>
+            </div>
+        `).join('');
+    }
+
+    addLog(msg, sub, type = 'info') {
+        this.logs.unshift({ time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), msg, sub, type });
+        if (this.logs.length > 100) this.logs.pop();
+        this.renderLog();
+    }
+
+    clearLog() { this.logs = []; this.renderLog(); this.toast('Журнал очищен', 'info'); }
+    daysLeft(isoDate) { return Math.ceil((new Date(isoDate) - new Date()) / 86400000); }
+    formatDate(isoDate) { return new Date(isoDate).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }); }
+    esc(str) { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    addToCart(dishId) {
+        const dish = this.state.menu.find(d => d.id === dishId);
+        if (!dish) return;
+        const existing = this.state.cart.find(c => c.dish.id === dishId);
+        if (existing) existing.qty++;
+        else this.state.cart.push({ dish, qty: 1 });
+        this.renderCart();
+        this.toast(`Добавлено: ${dish.name}`, 'success');
+    }
+
+    changeCartQty(index, delta) {
+        const item = this.state.cart[index];
+        item.qty += delta;
+        if (item.qty <= 0) this.state.cart.splice(index, 1);
+        this.renderCart();
+    }
+
+    clearCart() { this.state.cart = []; this.renderCart(); this.toast('Корзина очищена', 'info'); }
+
+    async checkout() {
+        if (!this.state.cart.length) return;
+        try {
+            await this.placeOrder(this.state.cart);
+            this.toast('Заказ успешно оформлен', 'success');
+        } catch (err) { this.toast(err.message, 'error'); }
+    }
+
+    openModal(title, bodyHtml, buttons) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const footer = document.getElementById('modal-footer');
+        footer.innerHTML = '';
+        buttons.forEach(btn => {
+            const b = document.createElement('button');
+            b.className = btn.className || 'btn btn-outline';
+            b.textContent = btn.text;
+            b.onclick = btn.onClick;
+            footer.appendChild(b);
+        });
+        document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+    showProductForm(id = null) {
+        const isEdit = id !== null;
+        const name = isEdit ? this.state.products[id] : '';
+        this.openModal(isEdit ? 'Редактировать ингредиент' : 'Новый ингредиент', `
+            <div class="form-field">
+                <label class="form-label">Название</label>
+                <input class="form-input" id="form-prod-name" value="${this.esc(name)}" placeholder="Например: Сыр Моцарелла">
+            </div>
+        `, [
+            { text: 'Отмена', onClick: () => this.closeModal() },
+            { text: isEdit ? 'Сохранить' : 'Добавить', className: 'btn btn-primary', onClick: () => {
+                const val = document.getElementById('form-prod-name').value.trim();
+                if (!val) return this.toast('Введите название', 'error');
+                if (isEdit) {
+                    this.state.products[id] = val;
+                    this.state.inventory.forEach(i => { if (i.id === id) i.name = val; });
+                    this.addLog('Продукт', `Переименован в ${val}`, 'info');
+                } else {
+                    const newId = this.state.nextProductId++;
+                    this.state.products[newId] = val;
+                    this.addLog('Продукт', `Добавлен ${val}`, 'success');
+                }
+                this.saveState(); this.closeModal(); this.renderAll();
+                this.toast(isEdit ? 'Ингредиент обновлён' : 'Ингредиент добавлен', 'success');
+            }}
+        ]);
+    }
+
+    deleteProduct(id) {
+        const usedIn = this.state.menu.some(d => d.ingredients.some(i => i.id === id));
+        if (usedIn) return this.toast('Нельзя удалить: используется в блюдах', 'error');
+        if (this.state.inventory.some(i => i.id === id && i.qty > 0)) return this.toast('Нельзя удалить: есть на складе', 'error');
+        this.openModal('Удалить ингредиент?', `<p>Вы уверены, что хотите удалить <b>${this.esc(this.state.products[id])}</b>?</p>`, [
+            { text: 'Отмена', onClick: () => this.closeModal() },
+            { text: 'Удалить', className: 'btn btn-primary', onClick: () => {
+                delete this.state.products[id];
+                this.addLog('Продукт', 'Удалён', 'warn');
+                this.saveState(); this.closeModal(); this.renderAll();
+                this.toast('Ингредиент удалён', 'success');
+            }}
+        ]);
+    }
+
+    showDishForm(id = null) {
+        const isEdit = id !== null;
+        const dish = isEdit ? this.state.menu.find(d => d.id === id) : { name: '', price: 300, ingredients: [{id: '', qty: 1}] };
+        
+        const renderIngRow = (ing) => `
+            <div class="ing-row">
+                <select class="form-input ing-select">
+                    <option value="">-- Выберите --</option>
+                    ${Object.entries(this.state.products).map(([pid, pname]) => `<option value="${pid}" ${ing.id == pid ? 'selected' : ''}>${this.esc(pname)}</option>`).join('')}
+                </select>
+                <input class="form-input ing-qty" type="number" min="1" value="${ing.qty}">
+                <button class="btn-icon btn-sm" onclick="this.parentElement.remove()">×</button>
+            </div>
+        `;
+
+        const body = `
+            <div class="form-field">
+                <label class="form-label">Название блюда</label>
+                <input class="form-input" id="form-dish-name" value="${this.esc(dish.name)}" placeholder="Например: Гурман-бургер">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Цена (₽)</label>
+                <input class="form-input" id="form-dish-price" type="number" min="1" value="${dish.price}">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Состав (ингредиенты)</label>
+                <div id="ing-container">${dish.ingredients.map(ing => renderIngRow(ing)).join('')}</div>
+                <button class="btn btn-outline btn-sm" style="margin-top:8px;width:max-content;" id="btn-add-ing">+ Добавить ингредиент</button>
+            </div>
+        `;
+
+        this.openModal(isEdit ? 'Редактировать блюдо' : 'Новое блюдо', body, [
+            { text: 'Отмена', onClick: () => this.closeModal() },
+            { text: isEdit ? 'Сохранить' : 'Создать', className: 'btn btn-primary', onClick: () => {
+                const name = document.getElementById('form-dish-name').value.trim();
+                const price = parseInt(document.getElementById('form-dish-price').value, 10);
+                const ingredients = [];
+                const usedIds = new Set();
+                let hasError = false;
+
+                document.querySelectorAll('#ing-container .ing-row').forEach(row => {
+                    const pid = parseInt(row.querySelector('.ing-select').value, 10);
+                    const qty = parseInt(row.querySelector('.ing-qty').value, 10);
+                    if (!pid || qty <= 0) { hasError = true; return; }
+                    if (usedIds.has(pid)) { this.toast('Ингредиенты не должны повторяться', 'error'); hasError = true; return; }
+                    usedIds.add(pid);
+                    ingredients.push({ id: pid, qty });
+                });
+
+                if (hasError) return;
+                if (!name || !price || !ingredients.length) return this.toast('Заполните все поля', 'error');
+
+                if (isEdit) {
+                    Object.assign(dish, { name, price, ingredients });
+                    this.addLog('Блюдо', `Обновлено: ${name}`, 'info');
+                } else {
+                    this.state.menu.push({ id: this.state.nextMenuId++, name, price, ingredients });
+                    this.addLog('Блюдо', `Добавлено: ${name}`, 'success');
+                }
+                
+                this.saveState();
+                this.closeModal();
+                this.renderAll();
+
+                const missing = this.checkDishAvailability(ingredients);
+                if (missing.length === 0) {
+                    this.toast(isEdit ? 'Блюдо обновлено. Все ингредиенты в наличии.' : 'Блюдо добавлено. Все ингредиенты в наличии.', 'success');
+                } else {
+                    const missingText = missing.map(m => `${m.name} (нужно ${m.need}, есть ${m.have})`).join(', ');
+                    this.toast(`Блюдо сохранено, но не хватает: ${missingText}. Блюдо в стоп-листе.`, 'error');
+                }
+            }}
+        ]);
+
+        // Привязка кнопки добавления строки после открытия модалки
+        setTimeout(() => {
+            const btn = document.getElementById('btn-add-ing');
+            if (btn) {
+                btn.onclick = () => {
+                    const container = document.getElementById('ing-container');
+                    const div = document.createElement('div');
+                    div.className = 'ing-row';
+                    div.innerHTML = `
+                        <select class="form-input ing-select">
+                            <option value="">-- Выберите --</option>
+                            ${Object.entries(this.state.products).map(([pid, pname]) => `<option value="${pid}">${this.esc(pname)}</option>`).join('')}
+                        </select>
+                        <input class="form-input ing-qty" type="number" min="1" value="1">
+                        <button class="btn-icon btn-sm" onclick="this.parentElement.remove()">×</button>
+                    `;
+                    container.appendChild(div);
+                };
+            }
+        }, 10);
+    }
+
+    deleteDish(id) {
+        this.openModal('Удалить блюдо?', `<p>Удалить <b>${this.esc(this.state.menu.find(d => d.id === id).name)}</b> из меню?</p>`, [
+            { text: 'Отмена', onClick: () => this.closeModal() },
+            { text: 'Удалить', className: 'btn btn-primary', onClick: () => {
+                this.state.menu = this.state.menu.filter(d => d.id !== id);
+                this.state.cart = this.state.cart.filter(c => c.dish.id !== id);
+                this.saveState(); this.closeModal(); this.renderAll();
+                this.toast('Блюдо удалено', 'success');
+            }}
+        ]);
+    }
+
+    showSettings() {
+        const s = this.state.settings;
+        const body = `
+            <div class="form-field">
+                <label class="form-label">Порог предупреждения (дней)</label>
+                <input class="form-input" id="set-warn-days" type="number" min="1" max="30" value="${s.warnDays}">
+            </div>
+            <div class="form-field" style="flex-direction:row;align-items:center;gap:10px;">
+                <input type="checkbox" id="set-auto-events" ${s.autoEvents ? 'checked' : ''}>
+                <label for="set-auto-events" style="font-size:0.9rem;font-weight:500;">Включить генерацию событий</label>
+            </div>
+            <div class="form-field" style="flex-direction:row;align-items:center;gap:10px;">
+                <input type="checkbox" id="set-expiry-check" ${s.expiryCheck ? 'checked' : ''}>
+                <label for="set-expiry-check" style="font-size:0.9rem;font-weight:500;">Автоматическое списание просрочки</label>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
+            <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);" onclick="app.resetSystem()">Сбросить все данные</button>
+        `;
+        this.openModal('Настройки', body, [
+            { text: 'Отмена', onClick: () => this.closeModal() },
+            { text: 'Сохранить', className: 'btn btn-primary', onClick: () => {
+                this.state.settings.warnDays = parseInt(document.getElementById('set-warn-days').value, 10) || 2;
+                this.state.settings.autoEvents = document.getElementById('set-auto-events').checked;
+                this.state.settings.expiryCheck = document.getElementById('set-expiry-check').checked;
+                this.saveState(); this.closeModal(); this.renderAll();
+                this.toast('Настройки сохранены', 'success');
+            }}
+        ]);
+    }
+
+    resetSystem() {
+        if (!confirm('Вы уверены? Все данные будут удалены.')) return;
+        localStorage.removeItem(this.storageKey);
+        this.state = this.getDefaultState();
+        this.saveState(); this.closeModal(); this.renderAll();
+        this.toast('Система сброшена', 'success');
+    }
+
+    startSimulation() {
+        setInterval(() => {
+            if (!this.state.settings.autoEvents) return;
+            const isSupply = Math.random() < 0.4;
+            if (isSupply) {
+                const prodIds = Object.keys(this.state.products).map(Number);
+                if (!prodIds.length) return;
+                const id = prodIds[Math.floor(Math.random() * prodIds.length)];
+                this.acceptDelivery(id, Math.floor(Math.random() * 20 + 10), Math.floor(Math.random() * 15 + 3));
+                this.toast('Поступила новая поставка', 'info');
+            } else {
+                const availableDishes = this.state.menu.filter(d => d.ingredients.every(ing => this.availableQty(ing.id) >= ing.qty));
+                if (!availableDishes.length) return;
+                const dish = availableDishes[Math.floor(Math.random() * availableDishes.length)];
+                this.placeOrder([{ dish, qty: 1 }]).then(() => this.toast(`Внешний заказ: ${dish.name}`, 'info')).catch(() => {});
+            }
+        }, 30000);
+
+        setInterval(() => {
+            if (!this.state.settings.expiryCheck) return;
+            const expired = this.state.inventory.filter(i => this.daysLeft(i.expiry) < 0 && i.qty > 0);
+            if (expired.length) {
+                const totalQty = expired.reduce((s, i) => s + i.qty, 0);
+                this.state.inventory = this.state.inventory.filter(i => this.daysLeft(i.expiry) >= 0);
+                this.state.stats.writtenOff += totalQty;
+                this.recordHistorySnapshot();
+                this.saveState();
+                this.addLog('Списание', `Просрочено: ${totalQty} ед.`, 'error');
+                this.toast(`Автосписание: ${totalQty} ед.`, 'error');
+                this.renderAll();
+            }
+        }, 60000);
+    }
+
+    applyTheme() {
+        const saved = localStorage.getItem('flagman_theme') || 'light';
+        document.documentElement.dataset.theme = saved;
+    }
+
+    toggleTheme() {
+        const current = document.documentElement.dataset.theme;
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('flagman_theme', next);
+        this.renderChart();
+    }
+
+    toast(msg, type = 'info') {
+        const holder = document.getElementById('toasts-holder');
+        const el = document.createElement('div');
+        el.className = `toast-msg ${type}`;
+        el.innerHTML = `<span>${this.esc(msg)}</span>`;
+        holder.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateX(100%)';
+            setTimeout(() => el.remove(), 300);
+        }, 4000);
+    }
+}
+
+const app = new WarehouseSystem();
+window.addEventListener('resize', () => app.renderChart());
+</script>
+</body>
+</html>
